@@ -1,0 +1,2 @@
+All files in this folder were synthesised by tools/gen_audio.py (original work, no samples or third-party audio).
+They are released under CC0 1.0 (public domain). Replace/extend freely.

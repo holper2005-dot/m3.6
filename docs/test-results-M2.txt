@@ -1,0 +1,53 @@
+== npm test (unit) ==
+# tests 68
+# pass 68
+# fail 0
+
+== M1 e2e (tools/e2e.py, ?level=test) ==
+PASS WebGL2 context
+PASS scene renders (not black, has contrast)  [mean=44.6 std=20.9]
+PASS keyboard W moves forward (+X), no drift  [dx=1.75 over 67 ticks]
+PASS sprint drains stamina  [stamina=0.63]
+PASS C key crouches  [crouchT=1.00]
+PASS touch look: dragging right turns right (yaw decreases ~0.42 rad)  [dyaw=0.420]
+PASS touch stick moves player while looking (simultaneous multi-touch)  [moved=2.50 m]
+PASS releasing the stick stops the player
+PASS Light button toggles flashlight (touch tap)
+PASS Crouch button toggles crouch (touch tap)
+PASS walked through doorway and stopped at east wall  [x=5.480]
+PASS flashlight visibly lights the scene  [on=58.2 off=50.7]
+PASS no console / page errors
+13/13 passed
+
+== M2 e2e (tools/e2e_m2.py) ==
+PASS WebGL2 + house level boots
+PASS hallway renders (lit, has contrast)  [mean=39.1 std=23.9]
+PASS frustum culling skips chunks  [culled 11/47, draws 55]
+PASS prompt shows action + object name  [Открыть — Дверь в гостиную]
+PASS door animates smoothly (partway after ~0.3 s)  [t=0.86]
+PASS E key opens the door fully
+PASS walked through the open door into the living room  [x=-3.70]
+PASS locked door prompt  [Заперто — Дверь в спальню]
+PASS Use button (touch) on locked door -> toast names the key  [Заперто. Нужен ключ: «Ключ от спальни»]
+PASS locked door stays closed and locked
+PASS cannot walk through the locked door  [x=1.18]
+PASS note pickup opens the reader with its text  [Дорогу в спальню ищи на кухне. Ключ лежи]
+PASS E closes the note and does not trigger another interaction
+PASS key is takeable once the drawer is open  [Взять — Ключ от спальни]
+PASS found key appears in the keys row  [Ключ от спальни]
+PASS inventory (I key) lists the key and the note
+PASS player input is blocked while the inventory is open
+PASS Bag button (touch) closes the inventory
+PASS prompt switches to "open with key"  [Открыть ключом — Дверь в спальню]
+PASS Use button unlocks + opens; key shows as used
+PASS entered the bedroom through the unlocked door  [x=4.10]
+PASS nightstand yields key + note; tapping the note closes it
+PASS second key unlocks the storage door
+PASS walked into the storage room  [z=-4.21]
+PASS full chain completed: 2 keys + 4 notes collected  [['item.note.living', 'item.key.bedroom', 'item.key.storage', 'item.note.bedroom', 'item.note.storage', 'item.note.bath']]
+PASS front door refuses to open with an explanation
+PASS light switch toggles the room light (screen gets darker)  [on=31.1 off=23.3]
+PASS multi-touch: holding the stick while pressing Use still opens the door  [target=1 dx=-0.86]
+debug HUD: fps 19  tick 1736  pos 0.04,2.50  stamina 1.00  draws 25  culled 27/47
+PASS no console / page errors
+29/29 passed

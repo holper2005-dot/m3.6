@@ -1,0 +1,82 @@
+== npm test (unit) ==
+# \# sim tick cost: 0.010 ms (this machine, not an Android device)
+# tests 105
+# pass 105
+# fail 0
+
+== M1 e2e ==
+PASS WebGL2 context
+PASS scene renders (not black, has contrast)  [mean=44.3 std=22.3]
+PASS keyboard W moves forward (+X), no drift  [dx=1.84 over 71 ticks]
+PASS sprint drains stamina  [stamina=0.63]
+PASS C key crouches  [crouchT=1.00]
+PASS touch look: dragging right turns right (yaw decreases ~0.42 rad)  [dyaw=0.420]
+PASS touch stick moves player while looking (simultaneous multi-touch)  [moved=2.40 m]
+PASS releasing the stick stops the player
+PASS Light button toggles flashlight (touch tap)
+PASS Crouch button toggles crouch (touch tap)
+PASS walked through doorway and stopped at east wall  [x=5.700]
+PASS flashlight visibly lights the scene  [on=54.8 off=48.3]
+PASS no console / page errors
+13/13 passed
+
+== M2 e2e ==
+PASS WebGL2 + house level boots
+PASS hallway renders (lit, has contrast)  [mean=37.1 std=23.4]
+PASS frustum culling skips chunks  [culled 11/47, draws 55]
+PASS prompt shows action + object name  [Открыть — Дверь в гостиную]
+PASS E key opens the door fully
+PASS door animates smoothly (many intermediate poses, monotonic)  [37 intermediate ticks]
+PASS walked through the open door into the living room  [x=-3.70]
+PASS locked door prompt  [Заперто — Дверь в спальню]
+PASS Use button (touch) on locked door -> toast names the key  [Заперто. Нужен ключ: «Ключ от спальни»]
+PASS locked door stays closed and locked
+PASS cannot walk through the locked door  [x=1.18]
+PASS note pickup opens the reader with its text  [Дорогу в спальню ищи на кухне. Ключ лежи]
+PASS E closes the note and does not trigger another interaction
+PASS key is takeable once the drawer is open  [Взять — Ключ от спальни]
+PASS found key appears in the keys row  [Ключ от спальни]
+PASS inventory (I key) lists the key and the note
+PASS player input is blocked while the inventory is open
+PASS Bag button (touch) closes the inventory
+PASS prompt switches to "open with key"  [Открыть ключом — Дверь в спальню]
+PASS Use button unlocks + opens; key shows as used
+PASS entered the bedroom through the unlocked door  [x=4.17]
+PASS nightstand yields key + note; tapping the note closes it
+PASS second key unlocks the storage door
+PASS walked into the storage room  [z=-4.34]
+PASS full chain completed: 2 keys + 4 notes collected  [['item.note.living', 'item.key.bedroom', 'item.key.storage', 'item.note.bedroom', 'item.note.storage', 'item.note.bath']]
+PASS front door refuses to open with an explanation
+PASS light switch toggles the room light (screen gets darker)  [on=28.9 off=20.8]
+PASS multi-touch: holding the stick while pressing Use still opens the door  [target=1 dx=-0.95]
+PASS no console / page errors
+29/29 passed
+
+== M3 e2e ==
+PASS all textures loaded, no fallback textures, no unknown materials  [{"floor": "ok", "ceiling": "ok", "wall": "ok", "tile": "ok", "wood": "ok", "concrete": "ok", "fabric": "ok", "metal": "o]
+PASS audio: all sound files load in the browser  [{'total': 29, 'loaded': 29, 'missing': [], 'voices': 2, 'dropped': 0}]
+PASS texture audit: every texture has contrast, is not black/white/pink  [9 textures checked; bad=[]]
+PASS room sweep (6 rooms x 4 views): no pink, no blown-out white, no black/flat screens  [worst pink=0.0000 white=0.0025 min mean=12.9 min sd=15.6; bad=[]]
+PASS render budget: <= 90 draw calls and <= 8 GPU passes in every view  [max draws=60, passes=7]
+PASS presets: shadow map 512 / 1024 / 2048 and PCF 1 / 4 / 8
+PASS presets: post-processing off on Low, on for Medium/High (more GPU passes)  [passes 2/7/7]
+PASS presets: view distance and lights differ
+PASS presets: render resolution scales with quality  [canvas widths 506/717/844]
+PASS every preset renders a lit picture
+INFO software-renderer CPU submit time per frame (ms): low=1.1, med=1.2, high=1.7
+PASS settings panel opens (touch) and shows resource diagnostics  [Графика: med · кадров/проходов 7 | Текстуры (запасные): нет | Звуки: 29/29]
+PASS tapping "Низкие" applies the Low preset to the renderer
+PASS single category change (shadows -> high) keeps the others
+PASS no console errors (ghost-free page)
+PASS forced texture failures are detected and replaced by fallback textures  [["tile", "wood"]]
+PASS geometry with a failed texture is still visible (lit, not pink/black/white)  [pink=0.0000 white=0.0000 mean=44.9 sd=23.2]
+PASS no console errors with forced failures
+PASS ghost model is rendered (translucent figure appears down the corridor)  [changed pixels in ghost area: 0.039]
+PASS hunt start: stinger plays and the hunt loop starts (separate hunt sound system)  [['wind', 'drone', 'hunt_loop']]
+PASS hunt end: loop fades out and the end sound plays
+PASS faded hunt loop voice is released afterwards
+PASS hunt flow observed: start -> (door opened by ghost) -> end  [ghost_appear ghost_door hunt_end hunt_start player_caught]
+INFO distinct sounds triggered in this run: ['door_creak', 'ghost_step', 'hunt_end', 'hunt_start', 'step_wood', 'sting', 'whisper']
+PASS ghost footsteps and other event sounds actually triggered  [['door_creak', 'ghost_step', 'hunt_end', 'hunt_start', 'step_wood', 'sting', 'whisper']]
+PASS no console errors on the ghost page
+24/24 passed

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>Hollow Watch</title>
+<style>
+  :root { --safe-l: env(safe-area-inset-left, 0px); --safe-r: env(safe-area-inset-right, 0px); --safe-b: env(safe-area-inset-bottom, 0px); }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; overscroll-behavior: none; touch-action: none;
+    user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; font-family: system-ui, sans-serif; }
+  #game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  #vignette { position: fixed; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.65) 100%); }
+  #zone-move { position: fixed; left: 0; top: 0; width: 45%; height: 100%; touch-action: none; }
+  #zone-look { position: fixed; right: 0; top: 0; width: 55%; height: 100%; touch-action: none; }
+  #stick-base { display: none; position: fixed; width: 128px; height: 128px; margin: -64px 0 0 -64px; border-radius: 50%;
+    border: 2px solid rgba(255,255,255,.25); background: rgba(255,255,255,.06); pointer-events: none; }
+  #stick-knob { position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; border-radius: 50%;
+    background: rgba(255,255,255,.35); transform: translate(-50%,-50%); }
+  .btn { position: fixed; width: 64px; height: 64px; border-radius: 50%; border: 2px solid rgba(255,255,255,.3);
+    background: rgba(20,20,20,.55); color: #ddd; font-size: 11px; letter-spacing: .04em; text-transform: uppercase;
+    display: flex; align-items: center; justify-content: center; touch-action: none; }
+  .btn.on { background: rgba(200,200,200,.4); border-color: #fff; }
+  #btn-sprint   { right: calc(24px + var(--safe-r)); bottom: calc(24px + var(--safe-b)); width: 76px; height: 76px; }
+  #btn-interact { right: calc(112px + var(--safe-r)); bottom: calc(40px + var(--safe-b)); }
+  #btn-crouch   { right: calc(24px + var(--safe-r));  bottom: calc(118px + var(--safe-b)); }
+  #btn-light    { right: calc(112px + var(--safe-r)); bottom: calc(118px + var(--safe-b)); }
+  #hud { position: fixed; left: calc(16px + var(--safe-l)); bottom: calc(16px + var(--safe-b)); width: 140px; pointer-events: none; }
+  #stamina { height: 6px; background: rgba(255,255,255,.15); border-radius: 3px; overflow: hidden; }
+  #stamina-fill { height: 100%; width: 100%; background: #cfd8dc; }
+  #stamina-fill.exhausted { background: #b5413a; }
+  #touchdbg { position: fixed; left: calc(8px + var(--safe-l)); top: 24px; display: none; color: #ff9; background: rgba(0,0,0,.6); font: 11px monospace; padding: 4px 6px; pointer-events: none; white-space: pre; z-index: 30; }
+  #debug { position: fixed; left: calc(8px + var(--safe-l)); top: 6px; color: #9f9; font: 11px monospace; pointer-events: none; white-space: pre; display: none; }
+  #cross { position: fixed; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px 0 0 -2px; border-radius: 50%; background: rgba(255,255,255,.55); pointer-events: none; }
+  #prompt { position: fixed; left: 50%; top: calc(50% + 74px); transform: translateX(-50%); padding: 6px 12px; border-radius: 6px; background: rgba(0,0,0,.55);
+    color: #e8edf0; font-size: 14px; white-space: nowrap; pointer-events: none; }
+  #prompt.locked { color: #f0a49c; } #prompt.hidden { display: none; }
+  #toast { position: fixed; left: 50%; top: 44px; transform: translateX(-50%); max-width: 80%; padding: 8px 14px; border-radius: 6px;
+    background: rgba(20,20,20,.85); border: 1px solid rgba(255,255,255,.2); color: #f1f1f1; font-size: 14px; text-align: center; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  #toast.show { opacity: 1; }
+  #keys { position: fixed; top: 10px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; pointer-events: none; }
+  .key { padding: 3px 9px 3px 22px; border-radius: 12px; background: rgba(0,0,0,.55); color: #e6c36a; font-size: 12px; position: relative; }
+  .key::before { content: ''; position: absolute; left: 8px; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; border: 2px solid #e6c36a; }
+  .key.used { color: #8a8a8a; text-decoration: line-through; } .key.used::before { border-color: #8a8a8a; }
+  #btn-bag { right: calc(16px + var(--safe-r)); top: calc(10px); width: 56px; height: 56px; z-index: 9; }
+  #btn-gear { right: calc(84px + var(--safe-r)); top: 10px; width: 56px; height: 56px; z-index: 9; }
+  #settings { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(0,0,0,.72); z-index: 8; }
+  #settings.open { display: flex; }
+  #settings .panel { padding: 10px 14px; } #settings .hd { display: flex; justify-content: space-between; align-items: center; position: sticky; top: -10px; background: #15171a; padding: 4px 0; }
+  #set-close, #set-touchdbg { padding: 6px 12px; border-radius: 6px; background: rgba(255,255,255,.14); font-size: 13px; }
+  .seg { display: flex; gap: 6px; margin: 2px 0 6px; } .seg div { flex: 1; text-align: center; padding: 6px 4px; border-radius: 6px; background: rgba(255,255,255,.08); font-size: 13px; }
+  .seg div.sel { background: #3b5568; color: #fff; } .lbl { font-size: 12px; opacity: .7; margin-top: 6px; }
+  #set-diag { font-size: 11px; opacity: .55; white-space: pre-wrap; margin-top: 4px; }
+  #bag, #note { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(0,0,0,.72); z-index: 8; }
+  #bag.open, #note.open { display: flex; }
+  .panel { width: min(520px, 86%); max-height: 80%; overflow: auto; padding: 16px 18px; border-radius: 10px; background: #15171a; border: 1px solid rgba(255,255,255,.18); color: #dfe4e7; }
+  .panel h2 { margin: 0 0 8px; font-weight: 400; font-size: 15px; letter-spacing: .08em; text-transform: uppercase; opacity: .7; }
+  .row { padding: 8px 10px; margin: 4px 0; border-radius: 6px; background: rgba(255,255,255,.06); font-size: 14px; }
+  .row.empty { opacity: .45; } .row.used { opacity: .5; text-decoration: line-through; } .row.tap { cursor: pointer; background: rgba(255,255,255,.1); }
+  #bag-close { margin-top: 10px; text-align: center; padding: 10px; border-radius: 6px; background: rgba(255,255,255,.12); }
+  #note-text { font-family: Georgia, serif; font-size: 17px; line-height: 1.5; color: #2b2418; background: #d9cfae; padding: 18px; border-radius: 4px; transform: rotate(-.6deg); }
+  #note-title { color: #cfd8dc; margin: 0 0 8px; font-weight: 400; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; opacity: .7; }
+  #note small { display: block; margin-top: 10px; opacity: .5; color: #cfd8dc; text-align: center; }
+  #start { position: fixed; inset: 0; background: rgba(0,0,0,.88); color: #cfd8dc; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 10px; text-align: center; z-index: 10; }
+  #start h1 { margin: 0; font-weight: 300; letter-spacing: .3em; }
+  #start p { margin: 0; opacity: .6; font-size: 13px; }
+  #err { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; padding: 24px; color: #f88; background: #000; z-index: 20; text-align: center; }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="vignette"></div>
+<div id="zone-move"></div><div id="zone-look"></div>
+<div id="stick-base"><div id="stick-knob"></div></div>
+<div id="cross"></div>
+<div id="hud"><div id="stamina"><div id="stamina-fill"></div></div></div>
+<div id="keys"></div>
+<div id="prompt" class="hidden"></div>
+<div id="toast"></div>
+<div class="btn" id="btn-bag">Сумка</div>
+<div class="btn" id="btn-gear">Настр.</div>
+<div class="btn" id="btn-light">Свет</div>
+<div class="btn" id="btn-interact">Исп.</div>
+<div class="btn" id="btn-crouch">Присесть</div>
+<div class="btn" id="btn-sprint">Бег</div>
+<div id="bag"><div class="panel"><h2>Ключи</h2><div id="bag-keys"></div><h2 style="margin-top:14px">Записки</h2><div id="bag-notes"></div><div id="bag-close">Закрыть</div></div></div>
+<div id="note"><div class="panel" style="background:none;border:none"><div id="note-title"></div><div id="note-text"></div><small>Нажмите, чтобы закрыть</small></div></div>
+<div id="settings"><div class="panel"><div class="hd"><h2>Настройки</h2><div style="display:flex;gap:6px"><div id="set-touchdbg">Диагностика ввода</div><div id="set-close">Закрыть ✕</div></div></div>
+<div class="lbl">Пресет</div><div class="seg"><div data-preset="auto">Авто</div><div data-preset="low">Низкие</div><div data-preset="med">Средние</div><div data-preset="high">Высокие</div></div>
+<div class="lbl">Тени</div><div class="seg"><div data-key="shadows" data-level="0">Низк.</div><div data-key="shadows" data-level="1">Сред.</div><div data-key="shadows" data-level="2">Высок.</div></div>
+<div class="lbl">Дальность прорисовки</div><div class="seg"><div data-key="viewDist" data-level="0">Близко</div><div data-key="viewDist" data-level="1">Средне</div><div data-key="viewDist" data-level="2">Далеко</div></div>
+<div class="lbl">Эффекты</div><div class="seg"><div data-key="effects" data-level="0">Низк.</div><div data-key="effects" data-level="1">Сред.</div><div data-key="effects" data-level="2">Высок.</div></div>
+<div class="lbl">Освещение</div><div class="seg"><div data-key="lighting" data-level="0">Низк.</div><div data-key="lighting" data-level="1">Сред.</div><div data-key="lighting" data-level="2">Высок.</div></div>
+<div class="lbl">Громкость</div><input id="set-volume" type="range" min="0" max="100" style="width:100%">
+<div id="set-diag"></div></div></div>
+<div id="touchdbg"></div>
+<div id="debug"></div>
+<div id="start"><h1>HOLLOW WATCH</h1><p id="boot">Загрузка игры…</p><p>Включите звук. Слева — движение · справа — обзор · ПК: WASD, Shift, C, E (использовать), F (фонарик), I (сумка), мышь</p></div>
+<div id="err"></div>
+<script>
+/* Boot guard (ES5): makes start-up failures visible. Old WebViews fail silently when a script uses syntax they do not know. */
+(function () {
+  var st = document.getElementById('boot'), b = window.__boot = { ok: false, errors: [] };
+  function show(t) { if (st) { st.style.color = '#f88'; st.textContent = t; } }
+  function ua() { var m = navigator.userAgent.match(/Chrome\/[\d.]+/); return (m ? m[0] : 'Chrome ?') + ' / ' + (navigator.userAgent.match(/Android [\d.]+/) || ['Android ?'])[0]; }
+  window.addEventListener('error', function (e) { b.errors.push((e.message || 'error') + (e.filename ? ' @' + e.filename.split('/').pop() + ':' + e.lineno : '')); if (!b.ok) show('Ошибка запуска: ' + b.errors[0] + ' [' + ua() + ']'); });
+  window.addEventListener('unhandledrejection', function (e) { b.errors.push(String(e.reason)); });
+  setTimeout(function () { if (!b.ok && !b.errors.length) show('Игра не запустилась (нет ответа 5 с). WebView: ' + ua() + '. Обновите «Android System WebView» и Chrome в Google Play.'); }, 5000);
+})();
+</script>
+<script src="dist/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+== unit ==
+# tests 116
+# pass 116
+# fail 0
+== boot e2e ==
+6/6 passed
+== M1 e2e ==
+13/13 passed
+== M2 e2e ==
+29/29 passed
+== M3 e2e ==
+24/24 passed
+== phone landscape 800x360 @3x ==
+27/27 passed
+== phone portrait 360x800 @3x ==
+27/27 passed
+== tablet 1280x800 @2x ==
+27/27 passed
+== landscape, Pointer Events unavailable (Touch Events fallback) ==
+27/27 passed
